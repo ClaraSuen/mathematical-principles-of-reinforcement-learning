@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="查看网格策略、最终拟合结果和每轮误差。">
+  <title>实验数据 · 强化学习的数学原理</title>
+  <link rel="stylesheet" href="../web/styles.css">
+  <script defer src="../web/labels.js"></script>
+  <script defer src="../web/gridworld.js"></script>
+  <script defer src="../web/data/gridworld-data.js"></script>
+  <script defer src="../web/data/rm-sgd-data.js"></script>
+  <script defer src="../web/fit-chart.js"></script>
+  <script defer src="../web/results.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>强化学习</span></a>
+      <nav aria-label="实验导航">
+        <a href="../index.html#gridworld">网格<span class="nav-extra">世界</span></a>
+        <a href="../index.html#fitting">收敛<span class="nav-extra">曲线</span></a>
+        <a href="index.html" aria-current="page">数据</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="results-page">
+    <header class="results-header">
+      <div class="shell">
+        <h1>实验数据</h1>
+        <nav class="results-jump" aria-label="数据导航">
+          <a href="#grid-results">网格结果</a>
+          <a href="#fit-results">拟合结果</a>
+          <a href="#iteration-history">逐轮误差</a>
+        </nav>
+      </div>
+    </header>
+    <noscript><p class="shell notice">请启用 JavaScript 查看实验数据。</p></noscript>
+
+    <div class="shell results-content">
+      <section id="grid-results" class="result-panel" aria-labelledby="grid-results-title">
+        <div class="result-heading">
+          <h2 id="grid-results-title">网格结果</h2>
+          <select id="path-case" aria-label="查看对照组的路径"></select>
+        </div>
+        <div class="result-path">
+          <span>路径</span>
+          <output id="result-path" for="path-case"></output>
+        </div>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="grid-results-title">
+          <table>
+            <thead><tr>
+              <th scope="col">对照组</th><th scope="col">V(4,1)</th><th scope="col">γ</th><th scope="col">边界奖励</th><th scope="col">禁区奖励</th>
+              <th scope="col">目标奖励</th><th scope="col">普通格奖励</th><th scope="col">迭代</th>
+              <th scope="col">并列最优格</th><th scope="col">步数</th><th scope="col">进入禁区</th><th scope="col">结果</th>
+            </tr></thead>
+            <tbody id="grid-results-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="fit-results" class="result-panel" aria-labelledby="fit-results-title">
+        <div class="result-heading"><h2 id="fit-results-title">拟合结果</h2></div>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="fit-results-title">
+          <table>
+            <thead><tr>
+              <th scope="col">对照组</th><th scope="col">算法</th><th scope="col">初始步长</th><th scope="col">衰减指数</th>
+              <th scope="col">采样种子</th><th scope="col">w₀</th><th scope="col">w₁</th><th scope="col">迭代</th>
+              <th scope="col">训练 MSE</th><th scope="col">真实值 RMSE</th><th scope="col">停止原因</th>
+            </tr></thead>
+            <tbody id="fit-results-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="iteration-history" class="result-panel" aria-labelledby="history-title">
+        <div class="result-heading">
+          <h2 id="history-title">逐轮误差</h2>
+          <select id="history-case" aria-label="逐轮误差对照组"></select>
+        </div>
+        <div class="history-legend">
+          <span>真实值 RMSE</span>
+          <ul class="legend fit-legend" aria-label="收敛图例">
+            <li><i class="line-swatch rm"></i>罗宾斯–门罗</li>
+            <li><i class="line-swatch sgd"></i>SGD</li>
+          </ul>
+        </div>
+        <div class="fit-chart-box"><canvas id="fit-chart" role="img" aria-label="两种算法的真实值 RMSE 收敛曲线"></canvas></div>
+        <div class="history-controls">
+          <label for="history-iteration">定位迭代 <input type="number" id="history-iteration" min="0" value="0"></label>
+          <div class="history-pages">
+            <button type="button" class="icon-button" id="history-prev" aria-label="上一页">←</button>
+            <output id="history-page"></output>
+            <button type="button" class="icon-button" id="history-next" aria-label="下一页">→</button>
+          </div>
+        </div>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="history-title">
+          <table>
+            <thead><tr>
+              <th scope="col">迭代</th><th scope="col">罗宾斯–门罗 MSE</th><th scope="col">SGD MSE</th>
+              <th scope="col">罗宾斯–门罗 RMSE</th><th scope="col">SGD RMSE</th>
+            </tr></thead>
+            <tbody id="history-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
