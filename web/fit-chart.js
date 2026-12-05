@@ -53,7 +53,7 @@ class FitChart {
     if (!this.series) return;
     const { width, height } = this.canvas.getBoundingClientRect();
     if (width === 0 || height === 0) return;
-    const ratio = window.devicePixelRatio || 1;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
     const pixelWidth = Math.round(width * ratio);
     const pixelHeight = Math.round(height * ratio);
     if (this.canvas.width !== pixelWidth || this.canvas.height !== pixelHeight) {
@@ -65,12 +65,16 @@ class FitChart {
     ctx.clearRect(0, 0, width, height);
     ctx.font = '12px "Microsoft YaHei", system-ui, sans-serif';
     ctx.lineWidth = 1;
-    const left = width < 430 ? 55 : 67;
+    const { logMin, logMax } = this;
+    const yTicks = Array.from({ length: 6 }, (_, i) => 10 ** (logMin + (logMax - logMin) * i / 5));
+    const yLabels = yTicks.map((value) => Number(value.toPrecision(2)).toString());
+    const left = width < 430
+      ? Math.max(38, Math.ceil(Math.max(...yLabels.map((label) => ctx.measureText(label).width))) + 12)
+      : 67;
     const right = width - 16;
     const top = 18;
     const bottom = height - 38;
     const limit = Math.max(...this.series.map(({ values }) => values.length - 1), 1);
-    const { logMin, logMax } = this;
     const x = (i) => left + (right - left) * Math.log10(i + 1) / Math.log10(limit + 1);
     const y = (value) => bottom - (bottom - top) * (Math.log10(Math.max(value, 10 ** logMin)) - logMin) / (logMax - logMin);
     this.plot = { left, width: right - left, limit };
@@ -85,12 +89,11 @@ class FitChart {
     ctx.fillStyle = this.styles.getPropertyValue("--muted").trim();
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
-    for (let i = 0; i <= 5; i += 1) {
-      const value = 10 ** (logMin + (logMax - logMin) * i / 5);
+    yTicks.forEach((value, i) => {
       const row = y(value);
       line(left, row, right, row);
-      ctx.fillText(Number(value.toPrecision(2)).toString(), left - 7, row);
-    }
+      ctx.fillText(yLabels[i], left - 7, row);
+    });
     const ticks = [0, 10, 100, 1000].filter((step) => step < limit && x(limit) - x(step) >= 32);
     ticks.push(limit);
     ctx.textAlign = "center";

@@ -36,6 +36,8 @@ showResultPath();
 
 const historyCase = byId("history-case");
 const historyBody = byId("history-body");
+const historyViewport = historyBody.closest(".table-wrap");
+const historyHeader = historyBody.parentElement.tHead;
 const iterationField = byId("history-iteration");
 const pageSize = 50;
 const chart = new FitChart(byId("fit-chart"), (iteration) => showHistory(iteration));
@@ -77,6 +79,11 @@ function showHistory(requested) {
     return row;
   });
   historyBody.replaceChildren(...rows);
+  if (historyViewport.scrollHeight > historyViewport.clientHeight) {
+    const viewportTop = historyViewport.getBoundingClientRect().top + historyViewport.clientTop;
+    const rowTop = rows[iteration - start].getBoundingClientRect().top;
+    historyViewport.scrollTop += rowTop - viewportTop - historyHeader.offsetHeight;
+  }
   chart.show([
     { values: rm.rmse, tone: "--teal", dash: [] },
     { values: sgd.rmse, tone: "--purple", dash: [5, 6] },
